@@ -1,0 +1,36 @@
+openapi: 3.0.0
+info:
+  title: Immutable Audit Log API
+  version: 1.0.0
+
+paths:
+  /events:
+    post:
+      summary: Create event
+      responses:
+        201:
+          description: Created
+
+    get:
+      summary: Get events
+      responses:
+        200:
+          description: OK
+
+  /events/{id}:
+    get:
+      summary: Get event by ID
+      responses:
+        200:
+          description: OK
+        404:
+          description: Not found
+
+  /events/bulk:
+    post:
+      summary: Bulk insert events
+      responses:
+        201:
+          description: Created
+        400:
+          description: Invalid batch

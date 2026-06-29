@@ -1,18 +1,16 @@
-import "dotenv/config";
 import express from "express";
-import eventRoutes from "./routes/event.routes";
-
-console.log("DB module sees DATABASE_URL:", process.env.DATABASE_URL);
+import swaggerUi from "swagger-ui-express";
+import yaml from "js-yaml";
+import fs from "fs";
 
 const app = express();
 
 app.use(express.json());
 
-// 👇 THIS IS CRITICAL
-app.use("/", eventRoutes);
+const openApiDoc = yaml.load(
+  fs.readFileSync("./src/docs/openapi.yaml", "utf8"),
+);
 
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+app.listen(5000, () => {
+  console.log("Server running on port 5000");
 });
