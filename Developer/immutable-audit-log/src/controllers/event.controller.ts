@@ -1,35 +1,81 @@
 import { Request, Response } from "express";
+import {
+  getEvents,
+  getEventById,
+  createEvent,
+} from "../services/event.service";
 
-import { validateEvent } from "../validators/event.validator";
-
-import { saveEvent } from "../services/event.service";
-
-export async function createEvent(req: Request, res: Response) {
+export const createEventController = async (req: Request, res: Response) => {
   try {
-    const errors = validateEvent(req.body);
+    const event = await createEvent(req.body);
 
-    if (errors.length > 0) {
-      return res.status(400).json({
+    res.status(201).json({
+      ok: true,
+      events: event,
+      error: [],
+    });
+  } catch (error) {
+    res.status(400).json({
+      ok: false,
+      event: null,
+      error: error,
+    });
+  }
+};
+
+// GET /events
+export async function handleGetEvents(req: Request, res: Response) {
+  try {
+    const result = await getEvents(req.query);
+
+    res.status(200).json({
+      ok: true,
+      events: result.data,
+      errors: [],
+    });
+  } catch (err) {
+    res.status(404).json({
+      ok: false,
+      events: null,
+      errors: " Event not founnd",
+    });
+  }
+}
+
+// GET /events/:id
+export async function handleGetEventById(req: Request, res: Response) {
+  try {
+    const event = await getEventById(String(req.params.id));
+    if (!event) {
+      return res.status(404).json({
         ok: false,
         event: null,
-        errors,
+        errors: [
+          {
+            field: "id",
+            message: "Event not found",
+            code: "NOT_FOUND",
+          },
+        ],
       });
     }
 
-    const event = await saveEvent(req.body);
-
-    return res.status(201).json({
+    res.status(200).json({
       ok: true,
       event,
       errors: [],
     });
-  } catch (error: any) {
-    console.error("EVENT ERROR FULL:", error);
-
-    return res.status(500).json({
+  } catch (err) {
+    res.status(500).json({
       ok: false,
-      message: error?.message,
-      stack: error?.stack,
+      event: null,
+      errors: [
+        {
+          field: null,
+          message: "Internal server error",
+          code: "SERVER_ERROR",
+        },
+      ],
     });
   }
 }

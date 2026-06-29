@@ -1,30 +1,14 @@
-import { Router } from "express";
+import express from "express";
+import {
+  handleGetEvents,
+  handleGetEventById,
+  createEventController,
+} from "../controllers/event.controller";
 
-import { createEvent } from "../controllers/event.controller";
+const router = express.Router();
 
-const router = Router();
-
-router.post("/", createEvent);
-
-router.put("/", (_, res) => {
-  return res.status(405).json({
-    ok: false,
-    message: "Write only system",
-  });
-});
-
-router.patch("/", (_, res) => {
-  return res.status(405).json({
-    ok: false,
-    message: "Write only system",
-  });
-});
-
-router.delete("/", (_, res) => {
-  return res.status(405).json({
-    ok: false,
-    message: "Write only system",
-  });
-});
+router.post("/events", createEventController);
+router.get("/events", handleGetEvents);
+router.get("/events/:id", handleGetEventById);
 
 export default router;
